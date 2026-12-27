@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHAAL | Analyze</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script><link rel="stylesheet" href="/app/workspace.css"><script type="module" src="/app/workspace.js"></script></head>
+<body data-surface="analyze">
+<header><a id="siteHome" href="/">CHAAL</a><div>Analyze<small>Experimental · Visible-player estimates</small></div>
+<a id="openChaal" href="/app/">All matches</a><a id="openStudio" href="/v2/">Review</a><select id="match" aria-label="Saved analysis"></select></header>
+<main>
+<section class="toolbar">
+<label>View<select id="view"><option value="both">Tactical video + pitch</option><option value="original">Original footage</option><option value="tracking">Player tracking</option><option value="broadcast">Broadcast overlay</option><option value="pitch">2D pitch</option><option value="cleanboth">Original + pitch</option></select></label>
+<label>Preset<select id="preset"><option>Clean broadcast</option><option>Player tracking</option><option>Team structure</option><option>Player movement</option><option>Spatial proximity</option><option>Calibration diagnostics</option><option>Defensive structure</option><option>Attacking structure</option><option>Team compactness</option><option>Formation analysis</option><option>Spatial dominance</option><option>Numerical overloads</option><option>Individual player</option><option>Full tactical analysis</option></select></label>
+<label>Team<select id="team"><option value="">Both teams</option><option value="TEAM_1">Team A</option><option value="TEAM_2">Team B</option></select></label>
+<label>Player<select id="player"><option value="">All visible players</option></select></label>
+<label>Team A attacks<select id="direction"><option value="0">Unknown</option><option value="1">+x / right</option><option value="-1">−x / left</option></select></label>
+</section>
+<p id="quality" role="status">Loading saved analyses</p>
+<div id="panels">
+<article id="videoPanel"><h2>Source footage <span id="videoTime"></span></h2><div class="surface"><video id="video" muted playsinline preload="metadata"></video><canvas id="overlay" aria-label="Source-frame player overlays"></canvas></div></article>
+<article id="pitchPanel"><h2>Observed pitch <span id="pitchTime"></span></h2><canvas id="pitch" width="1050" height="740" aria-label="Selectable observed pitch positions"></canvas></article>
+</div>
+<section class="transport"><button id="fullscreen">Fullscreen</button><button id="prev" aria-label="Previous frame">Previous</button><button id="play">Play</button><button id="next">Next</button><input id="seek" type="range" min="0" value="0" aria-label="Source frame"><output id="clock"></output><select id="speed" aria-label="Playback speed"><option>.25</option><option>.5</option><option selected>1</option><option>2</option></select></section>
+<div class="below"><section>
+<h2>Overlay layers</h2><div id="layers"></div>
+<div class="toolbar"><label>Shape opacity<input id="opacity" type="range" min="0" max=".6" step=".02" value=".14"></label><label>Line thickness<input id="thickness" type="range" min="1" max="6" step="1" value="2"></label></div>
+<h2>Selected interval</h2><div class="toolbar"><label>Start frame<input id="start" type="number" min="0" value="0"></label><label>End frame<input id="end" type="number" min="0" value="89"></label><label>Smoothing<input id="sigma" type="range" min="0" max="4" step=".2" value="1.4"></label><button id="analyze">Analyze interval</button></div>
+<p id="rangeState">Choose up to 1801 frames. Heatmaps use accepted observation time.</p>
+<canvas id="heat" width="840" height="560" aria-label="Time-filtered normalized observation heatmap"></canvas>
+<div class="toolbar"><button id="json">Export JSON</button><button id="csv">Player CSV</button><button id="teamsCsv">Team CSV</button><button id="heatExport">Heatmap PNG</button><button id="snapshot">Pitch PNG</button></div>
+</section><section>
+<h2>Team geometry</h2><div id="teamStats"></div>
+<h2>Player inspector</h2><div id="personStats">Choose a player on either surface.</div>
+<h2>Interval summary</h2><div id="summary">No interval analyzed.</div>
+<p class="muted">Centroids, hulls and proximity regions describe the players visible in the broadcast. Tactical lines are experimental spatial groups. IDs identify tracklets. Names and numbers appear only when present in source data.</p>
+<details><summary>Metric and export limits</summary><p>Full-team coverage cannot be established from a player count alone. Physical performance, ball events and probabilistic pitch control are unavailable. Local video exports use the documented command line and preserve source timing. Pitch-space video layers require validated frame-specific homography metadata.</p></details>
+</section></div>
+</main></body></html>

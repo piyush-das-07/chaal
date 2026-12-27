@@ -102,7 +102,7 @@ teams. Futsal model outputs remain experimental pending indoor validation. Physi
 speed/distance, possession, passing and verified coaching conclusions are unavailable.
 Ustad is a specified future analyst, not an open-ended conversational model here.
 
-Historical documents preserve prior checkpoints and can refer to local evidence,
-branches or artifacts excluded from this public source snapshot. Third-party software,
+Selected research tools can refer to local artifacts excluded from this public
+source snapshot. Internal coordination documents are not distributed. Third-party software,
 weights, data and footage retain their own terms. No third-party weights or datasets
 are redistributed through this repository.

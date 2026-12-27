@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Ball failure audit: dense review</title>
+<style>body{background:#11121a;color:#eee;font:16px Segoe UI;margin:20px}button,select,input{font:inherit;margin:4px;padding:6px}button{cursor:pointer}.frame{overflow:auto;max-height:70vh;border:1px solid #555}canvas{display:block;cursor:crosshair;max-width:none}p{max-width:1100px}#status{color:#c4b5fd}pre{white-space:pre-wrap}a{color:#c4b5fd}</style>
+<h1>Dense physical-ball review</h1><p>Review original-footage image copies, not predictions. Click the actual ball centre only when visible. Fully hidden or ambiguous balls have no invented coordinate. Every frame is separate: no interpolation or automatic approval. JPEG98 images preserve native coordinates; lossless source pixel hashes are recorded separately. Existing sparse human labels are identified; new frames remain pending.</p>
+<label>Reviewer <input id="reviewer" placeholder="Your name or review identifier"></label>
+<button id="previous">Previous</button><button id="next">Next</button><select id="sample" aria-label="Frame"></select>
+<label>Zoom <select id="zoom"><option value="0.5">50%</option><option value="1" selected>100%</option><option value="2">200%</option></select></label>
+<p id="title"></p><div class="frame"><canvas id="canvas"></canvas></div>
+<label>Visibility <select id="visibility"><option value="uncertain">Uncertain / manual review needed</option><option value="visible">Actual ball visible</option><option value="occluded">Fully occluded, position unknown</option><option value="absent">Verified absent</option><option value="out_of_view">Verified outside view</option></select></label>
+<label>Occlusion <select id="occlusion"><option value="unknown">Unknown</option><option value="none">None</option><option value="partial">Partial</option><option value="full">Full</option></select></label>
+<input id="notes" placeholder="Evidence or ambiguity notes" size="48"><button id="save">Save human-reviewed frame</button>
+<button id="export">Export all reviews</button><label>Import review <input type="file" id="import" accept=".json"></label><p id="status"></p>
+<details><summary>Model diagnostics (optional, may bias ground-truth review)</summary><pre id="diagnostics"></pre></details>
+<script id="pack" type="application/json">__PACK__</script><script>
+"use strict";
+const pack=JSON.parse(document.getElementById('pack').textContent),$=id=>document.getElementById(id);
+const records=pack.records,reference=pack.review,labels=JSON.parse(JSON.stringify(reference.items));
+const storageKey='ball-failure-review-'+reference.audit_manifest_sha256;
+let index=0,point=null,image=new Image(),imageReady=false;
+function validateEnvelope(value){
+ if(value.audit_manifest_sha256!==reference.audit_manifest_sha256||value.frame_records_sha256!==reference.frame_records_sha256||!Array.isArray(value.items)||value.items.length!==labels.length)throw Error('Foreign or incomplete review pack');
+ value.items.forEach((r,i)=>{const e=reference.items[i];for(const k of ['window_id','frame','video_sha256','image_sha256','width','height'])if(r[k]!==e[k])throw Error('Source/frame/image mismatch');
+ if(!['pending','assistant_visual_review','human_verified'].includes(r.review_status))throw Error('Unknown review state');
+ if(r.review_status==='human_verified'){
+  if(typeof r.reviewed_by!=='string'||!r.reviewed_by.trim())throw Error('Reviewer required');
+  if(!['visible','occluded','absent','out_of_view','uncertain'].includes(r.visibility))throw Error('Unknown visibility');
+  if(!['none','partial','full','unknown'].includes(r.occlusion))throw Error('Unknown occlusion');
+  if(r.visibility==='visible'&&(!Array.isArray(r.center_pixels)||r.center_pixels.length!==2||!r.center_pixels.every((v,j)=>Number.isFinite(v)&&v>=0&&v<[r.width,r.height][j])))throw Error('Visible ball needs native coordinates');
+  if(r.visibility!=='visible'&&r.center_pixels!==null)throw Error('Hidden/unknown ball cannot have a coordinate');
+  if(r.visibility==='occluded'&&r.occlusion!=='full')throw Error('Fully hidden ball requires full occlusion');
+ }});return value;
+}
+function envelope(){return {...reference,items:labels};}
+function persist(){localStorage.setItem(storageKey,JSON.stringify(envelope()));}
+records.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${r.window_id} / ${r.clip} / frame ${r.frame}`;$('sample').append(o);});
+function draw(){if(!imageReady)return;const z=Number($('zoom').value),r=records[index],c=$('canvas');c.width=r.width*z;c.height=r.height*z;const ctx=c.getContext('2d');ctx.drawImage(image,0,0,c.width,c.height);if(point){ctx.strokeStyle='#00ffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(point[0]*z,point[1]*z,8,0,2*Math.PI);ctx.stroke();}}
+function show(){const r=records[index],l=labels[index];imageReady=false;$('save').disabled=true;$('canvas').style.pointerEvents='none';$('canvas').width=0;point=l.center_pixels?Array.from(l.center_pixels):null;$('sample').value=index;$('visibility').value=l.visibility;$('occlusion').value=l.occlusion;$('notes').value=l.notes||'';$('title').textContent=`${index+1}/${records.length}: ${r.window_id} ${r.clip}, source frame ${r.frame}, ${l.review_status}; ${l.reviewed_by||'not reviewed'}`;$('diagnostics').textContent=JSON.stringify({candidates:r.candidates,methods:r.methods},null,2);image.onload=()=>{imageReady=true;$('save').disabled=false;$('canvas').style.pointerEvents='auto';draw();};image.onerror=()=>{$('status').textContent='Source image failed to load; review disabled';};image.src=r.image;$('status').textContent=`${labels.filter(l=>l.review_status==='human_verified').length}/${labels.length} human-reviewed; exports retain pending/uncertain frames.`;}
+$('canvas').onclick=e=>{const b=e.target.getBoundingClientRect(),r=records[index];point=[(e.clientX-b.left)*r.width/b.width,(e.clientY-b.top)*r.height/b.height];$('visibility').value='visible';draw();};
+$('visibility').onchange=()=>{if($('visibility').value!=='visible')point=null;if($('visibility').value==='occluded')$('occlusion').value='full';draw();};
+$('zoom').onchange=draw;$('previous').onclick=()=>{index=Math.max(0,index-1);show();};$('next').onclick=()=>{index=Math.min(records.length-1,index+1);show();};$('sample').onchange=()=>{index=Number($('sample').value);show();};
+$('save').onclick=()=>{try{if(!imageReady)throw Error('Wait for the source image');const reviewer=$('reviewer').value.trim();if(!reviewer)throw Error('Enter reviewer identity');const v=$('visibility').value,l={...labels[index],review_status:'human_verified',reviewed_by:reviewer,reviewed_at_utc:new Date().toISOString(),visibility:v,occlusion:$('occlusion').value,center_pixels:v==='visible'?point:null,notes:$('notes').value};const proposal=envelope();proposal.items=labels.map((old,i)=>i===index?l:old);validateEnvelope(proposal);labels[index]=l;persist();show();}catch(e){$('status').textContent=e.message;}};
+$('export').onclick=()=>{try{const value=validateEnvelope(envelope());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));a.download='ball_failure_dense_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}catch(e){$('status').textContent=e.message;}};
+$('import').onchange=async e=>{try{const value=validateEnvelope(JSON.parse(await e.target.files[0].text()));value.items.forEach((l,i)=>labels[i]=l);persist();show();}catch(err){$('status').textContent=err.message;}};
+try{const saved=localStorage.getItem(storageKey);if(saved){const value=validateEnvelope(JSON.parse(saved));value.items.forEach((l,i)=>labels[i]=l);}}catch(e){$('status').textContent='Saved review could not be restored: '+e.message;}
+show();
+</script></html>

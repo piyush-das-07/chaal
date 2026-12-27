@@ -1,0 +1,10 @@
+export function hull(points){const sorted=points.map(p=>[p.x,p.y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let a=[],b=[];for(const p of sorted){while(a.length>1&&cross(a.at(-2),a.at(-1),p)<=0)a.pop();a.push(p)}for(const p of sorted.reverse()){while(b.length>1&&cross(b.at(-2),b.at(-1),p)<=0)b.pop();b.push(p)}return a.slice(0,-1).concat(b.slice(0,-1))}
+export function structure(players){const result=[];for(const team of ["TEAM_1","TEAM_2"]){const rows=players.filter(p=>p.team===team&&p.role==="OUTFIELD_PLAYER"&&p.original_track_id!=null&&p.pitch);const pts=rows.map(p=>p.pitch);if(pts.length<3||new Set(rows.map(p=>p.original_track_id)).size!==rows.length)continue;
+ const n=pts.length,x=pts.reduce((s,p)=>s+p.x,0)/n,y=pts.reduce((s,p)=>s+p.y,0)/n,polygon=hull(pts),area=Math.abs(polygon.reduce((s,p,i)=>{const q=polygon[(i+1)%polygon.length];return s+p[0]*q[1]-p[1]*q[0]},0))/2;
+ result.push({team,n,x,y,polygon,area,width:Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y)),depth:Math.max(...pts.map(p=>p.x))-Math.min(...pts.map(p=>p.x)),rms:Math.sqrt(pts.reduce((s,p)=>s+(p.x-x)**2+(p.y-y)**2,0)/n)})}return result}
+export function smoothGrid(bins,cols=42,rows=28,sigma=1.4){
+ const output=new Float64Array(cols*rows),radius=Math.ceil(sigma*3);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const value=bins[y*cols+x];if(!value)continue;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const a=x+dx,b=y+dy;if(a>=0&&a<cols&&b>=0&&b<rows)output[b*cols+a]+=value*Math.exp(-(dx*dx+dy*dy)/(2*sigma*sigma))/(2*Math.PI*sigma*sigma)}}return output
+}
+export function dominant(counts){return Object.entries(counts||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||"UNKNOWN"}
+export function sparkline(values,width=230,height=36){if(values.length<2)return"";const min=Math.min(...values),range=Math.max(...values)-min||1;return values.map((v,i)=>(i/(values.length-1)*width).toFixed(1)+","+(height-3-(v-min)/range*(height-6)).toFixed(1)).join(" ")}
+

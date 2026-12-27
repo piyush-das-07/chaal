@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Football AI · Independent ball review</title>
+<style>body{background:#122019;color:#edf6ef;font:16px Segoe UI;margin:24px}button,select{font:inherit;padding:8px;margin:4px}.image{position:relative;max-width:1200px}img{width:100%;display:block;cursor:crosshair}#point{position:absolute;width:14px;height:14px;border:2px solid #ffdf00;border-radius:100%;transform:translate(-50%,-50%);pointer-events:none}p{max-width:1200px}</style>
+<h1>Independent ball review</h1><p>No model predictions are shown. For a visible ball, select Visible and click its centre. Mark uncertain if you cannot distinguish it from boots or paint. Occluded/uncertain samples are excluded from point-localization scoring. Save each reviewed sample, then export before closing. These are image annotations, not pitch positions.</p>
+<button id="prev">Previous</button><button id="next">Next</button><select id="sample"></select><p id="label"></p>
+<div class="image"><img id="image" alt="Original source frame"><span id="point" hidden></span></div>
+<select id="visibility"><option value="uncertain">Uncertain / cannot determine</option><option value="visible">Visible</option><option value="absent">Verified no visible ball</option><option value="occluded">Fully occluded (location unknown)</option><option value="out_of_view">Verified outside view</option></select>
+<button id="save">Save reviewed sample</button><button id="export">Export annotations</button><p id="status"></p>
+<script id="data" type="application/json">__DATA__</script><script>
+"use strict";
+const pack=JSON.parse(document.getElementById('data').textContent),byId=id=>document.getElementById(id);
+let index=0,center=null;const labels=new Map();
+pack.items.forEach((item,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${item.video} · ${item.frame}`;byId('sample').append(o);});
+function marker(){const item=pack.items[index];byId('point').hidden=!center;if(center){byId('point').style.left=`${100*center[0]/item.width}%`;byId('point').style.top=`${100*center[1]/item.height}%`;}}
+function show(){const item=pack.items[index],saved=labels.get(index);byId('image').src=item.image;byId('sample').value=index;byId('label').textContent=`${index+1}/${pack.items.length} · ${item.video} · source frame ${item.frame} · ${saved?'reviewed':'pending'}`;center=saved?.center_pixels||null;byId('visibility').value=saved?.visibility||'uncertain';marker();}
+byId('image').onclick=e=>{const rect=e.target.getBoundingClientRect(),item=pack.items[index];center=[(e.clientX-rect.left)*item.width/rect.width,(e.clientY-rect.top)*item.height/rect.height];byId('visibility').value='visible';marker();};
+byId('visibility').onchange=()=>{if(byId('visibility').value!=='visible'){center=null;marker();}};
+byId('sample').onchange=e=>{index=Number(e.target.value);show();};byId('next').onclick=()=>{index=Math.min(pack.items.length-1,index+1);show();};byId('prev').onclick=()=>{index=Math.max(0,index-1);show();};
+byId('save').onclick=()=>{const visibility=byId('visibility').value;if(visibility==='visible'&&!center){byId('status').textContent='Click a visible ball centre first.';return;}labels.set(index,{...pack.items[index],visibility,center_pixels:center,reviewed:true,review_source:'user_raw_image_review'});byId('status').textContent=`${labels.size}/${pack.items.length} saved in memory; export to preserve.`;show();};
+byId('export').onclick=()=>{if(!labels.size){byId('status').textContent='Review at least one sample first.';return;}const payload={schema_version:1,selection:pack.selection,items:[...labels.values()]};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='reviewed_ball_labels.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};show();
+</script></html>

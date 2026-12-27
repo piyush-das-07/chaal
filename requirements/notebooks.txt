@@ -1,0 +1,2 @@
+# Dependency group. Existing environment is unchanged.
+ipykernel>=7.0

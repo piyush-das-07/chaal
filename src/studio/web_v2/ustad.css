@@ -1,0 +1,37 @@
+#toggleUstad{color:#d8c4ff;border-color:#744cbc}
+#toggleUstad[aria-expanded=true]{background:#613bb0;color:white}
+body.ustad-open:not(.focus-mode) #workspace{grid-template-columns:minmax(0,1fr) clamp(280px,24vw,375px);gap:10px}
+body.ustad-open #inspector,body.focus-mode #ustad,#ustad[hidden]{display:none}
+#ustad{display:flex;flex-direction:column;min-height:0;overflow:hidden;font-size:12px;background:linear-gradient(155deg,#201930,var(--panel) 38%)}
+#ustad strong{margin-right:auto;color:#dfceff;font-size:14px}
+#ustad .panel-header{gap:5px;flex-shrink:0}
+#ustad button{font-size:11px;padding:5px 8px}
+#ustad .u-context,#ustad small{padding:6px 12px;color:#bab1cb;font-size:11px}
+#ustad .u-context{color:#86e2bd}
+#ustad .u-log{overflow:auto;flex:1;padding:0 12px 10px;border-block:1px solid var(--border);scrollbar-width:thin}
+#ustad .u-line{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-top:12px}
+#ustad .u-user{background:#372658;border-radius:12px 12px 2px 12px;padding:7px 11px;margin-left:auto;width:fit-content}
+#ustad .u-line button{display:block;margin-top:7px;color:#cdb3ff}
+#ustad canvas{width:100%;height:auto;background:#0d211d;display:block;border-radius:8px;margin:6px 0}
+#ustad .u-prompts,#ustad form{display:flex;gap:4px;padding:8px 10px 0}
+#ustad .u-prompts{flex-wrap:wrap}
+#ustad .u-prompts button{border-radius:15px}
+#ustad .u-prompts select{min-width:0;width:92px;flex:1;font-size:11px;padding:4px}
+#ustad .u-line a{display:block;color:#bca7ff;font-size:11px;margin-top:6px}
+#ustad .u-series{cursor:crosshair}
+#ustad .u-line output{color:#9adac8;font:11px Consolas,monospace}
+#ustad details{margin-top:10px;color:#c8b7e7}
+#ustad summary{cursor:pointer}
+#ustad .u-follow{display:flex;flex-wrap:wrap;gap:4px}
+#ustad .u-follow button{background:#32234a;border-color:#614692}
+#ustad input{flex:1;min-width:0;padding:8px}
+#ustad form button{background:#7743df;color:white}
+#drawbar{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+#drawbar>*{flex-shrink:0}
+#uploadDialog pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#uploadDialog progress{width:100%;margin-top:12px}
+#startClip[hidden]{display:none}
+@media(max-width:900px){
+ body.ustad-open:not(.focus-mode) #workspace{grid-template-columns:1fr}
+ #ustad{position:fixed;right:8px;bottom:10px;width:min(350px,95vw);height:min(560px,75vh);z-index:40;box-shadow:0 8px 40px #0009}
+}

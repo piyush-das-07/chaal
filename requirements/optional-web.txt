@@ -1,0 +1,5 @@
+# Dependency group. Existing environment is unchanged.
+fastapi>=0.115
+uvicorn[standard]>=0.34
+python-multipart>=0.0.20
+sqlalchemy>=2.0

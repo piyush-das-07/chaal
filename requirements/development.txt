@@ -1,0 +1,4 @@
+# Dependency group. Existing environment is unchanged.
+pytest>=9.0
+pytest-cov>=6.0
+ruff>=0.17

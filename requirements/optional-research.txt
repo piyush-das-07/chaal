@@ -1,0 +1,5 @@
+# Dependency group. Existing environment is unchanged.
+shapely>=2.0
+networkx>=3.4
+pytorch-lightning>=2.5
+fire>=0.7

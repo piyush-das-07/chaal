@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Ustad by Chaal · Shape study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1112;color:#eff4ed;font:15px/1.55 'Segoe UI',sans-serif}
+header,main{max-width:1420px;margin:auto;padding:22px 4vw;display:flex;gap:20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #273335}b{letter-spacing:4px;font-size:19px}
+small,label{font:12px/1.6 Consolas,monospace;color:#a3b6b6}strong,.mint{color:#8bf3c2}
+section{width:56%;padding:12px 1vw 0 0}aside{flex:1;min-width:0;display:flex;flex-direction:column;border:1px solid #304042;border-radius:20px;background:#131c1e;padding:22px;height:clamp(580px,81vh,900px)}
+h1{margin:0;font-size:28px;letter-spacing:-1px}h1 span{font-size:15px;font-weight:400;color:#a3b6b6;letter-spacing:0}
+button,select,input{font:inherit;color:inherit;background:#1b292b;border:1px solid #364647;padding:8px 13px;border-radius:10px;cursor:pointer}
+button:hover,select:hover{border-color:#8bf3c2}button:focus-visible,input:focus-visible{outline:2px solid #8bf3c2}
+canvas{display:block;width:100%;margin:20px 0 10px;border-radius:14px;background:#11352e}
+#timeline{width:100%;accent-color:#8bf3c2;padding:0;margin:16px 0}
+#chat{flex:1;overflow:auto;padding-right:8px;margin:16px 0;border-block:1px solid #293638}
+article{margin:18px 0;white-space:pre-line;overflow-wrap:anywhere}article.me{width:fit-content;max-width:90%;margin-left:auto;border-radius:16px 16px 3px 16px;background:#253538;padding:10px 16px}
+article button{display:block;color:#9debcf;font:12px Consolas,monospace;margin-top:10px}
+#ideas{display:flex;flex-wrap:wrap;gap:6px}#ideas button{font-size:13px;border-radius:22px;background:transparent}
+form{display:flex;gap:8px;margin-top:12px}#q{flex:1;min-width:0;cursor:text}form button{color:#08291f;background:#8bf3c2;font-weight:700}
+@media(max-width:850px){main{flex-direction:column}section{width:100%}aside{flex:auto;padding:16px}header{padding-block:12px}}
+</style>
+<header><b>CHAAL</b><small class="mint">● LOCAL PREVIEW &nbsp; / &nbsp; SHAPE STUDY 01</small></header>
+<main>
+<section>
+<div class="row"><select id="clip" aria-label="Development clip"><option value="psg_inter">PSG / Inter</option><option value="project2">Project 2</option><option value="project3">Project 3</option></select>
+<small id="stamp"></small></div>
+<canvas id="pitch" width="1150" height="760" aria-label="Visible outfield positions on a pitch"></canvas>
+<div class="row"><span class="mint" id="one"></span><span style="color:#ffb17f" id="two"></span></div>
+<input type="range" min="0" value="0" id="timeline" aria-label="Source frame">
+<div class="row"><button id="prev" aria-label="Previous frame">←</button><small id="mode"></small><button id="next" aria-label="Next frame">→</button></div>
+<p><small>Experimental tracking · Visible outfield players only. Team colours are cluster labels. Missing players and camera coverage can change the shape.</small></p>
+<details><summary>Evidence source</summary><small id="source" style="overflow-wrap:anywhere"></small></details>
+</section>
+<aside>
+<div class="row"><h1>Ustad <span>by Chaal</span></h1><button id="clear">Clear chat</button></div>
+<small>Your game. Your tactical partner.</small>
+<div id="chat" role="log" aria-live="polite"></div>
+<div id="ideas"></div>
+<form><input autocomplete="off" maxlength="220" placeholder="Ask about this frame…" aria-label="Question" id="q" required><button>Ask ↑</button></form>
+<small>Local rules · No model or uploads · Switching clips clears chat</small>
+</aside></main>
+<script>
+'use strict';
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const clip=$('clip'), bar=$('timeline'), ctx=$('pitch').getContext('2d');
+const colors=['#8bf3c2','#ffb17f'];
+const frame=()=>data[clip.value].frames[+bar.value];
+const memory={};
+function draw(scenario=-1){
+ const row=frame();
+ $('stamp').textContent='FRAME '+bar.value+'  /  '+row.time.toFixed(3)+' s';
+ $('mode').textContent=scenario<0?'CACHED POSITIONS':'WHAT IF · DASHED = ORIGINAL';
+ ctx.clearRect(0,0,1150,760);
+ ctx.save();ctx.translate(575,380);ctx.scale(10,10);
+ ctx.lineWidth=.22;ctx.strokeStyle='#64867d';
+ ctx.strokeRect(-52.5,-34,105,68);
+ ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(0,34);ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,9.15,0,2*Math.PI);ctx.stroke();
+ for(const s of [-1,1]){
+   ctx.strokeRect(s*52.5,-20.16,-s*16.5,40.32);
+   ctx.strokeRect(s*52.5,-9.16,-s*5.5,18.32);
+ }
+ row.teams.forEach(({points},i)=>{
+   $(i?'two':'one').textContent='● Team '+(i+1)+' · '+(points?points.length+' visible':'withheld');
+   if(!points)return;
+   ctx.strokeStyle=colors[i];ctx.fillStyle=colors[i];
+   const mean=points.reduce((a,p)=>a+p[1],0)/points.length;
+   for(const [x,y] of points){
+     const end=i===scenario?mean+.8*(y-mean):y;
+     if(i===scenario){
+       ctx.setLineDash([.4,.3]);ctx.beginPath();ctx.arc(x,y,1,0,7);ctx.stroke();ctx.setLineDash([]);
+       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,end);ctx.stroke();
+     }
+     ctx.beginPath();ctx.arc(x,end,.93,0,7);ctx.fill();
+     ctx.save();ctx.strokeStyle='#0b2420';ctx.stroke();ctx.restore();
+   }
+ });
+ ctx.restore();
+}
+function message(body,user=false,scenario=-1){
+ const el=document.createElement('article');
+ el.textContent=body;
+ if(user)el.className='me';
+ else{
+   const n=bar.value, link=document.createElement('button');
+   link.textContent=(scenario<0?'↗ Evidence':'↗ Scenario')+' · F'+n+' · '+frame().time.toFixed(3)+' s';
+   link.onclick=()=>{bar.value=n;draw(scenario)};
+   el.append(link);
+ }
+ $('chat').append(el);$('chat').scrollTop=$('chat').scrollHeight;
+}
+__SHAPE_ENGINE__
+function answer(input){readShape(input,frame().teams,memory,message,draw)}
+function ask(s){if(s.trim()){message(s,true);answer(s);$('q').value=''}}
+function start(){
+ memory.focus=0;memory.topic='shape';$('chat').replaceChildren();$('q').value='';draw();
+ message('What catches your eye? I can compare the two visible groups, check how much one wide runner changes the reading, or sketch a narrower shape.');
+}
+for(const [label,prompt] of [['Compare teams','Which team is wider?'],['Read Team 1','How compact is Team 1?'],['Other side','What about the other team?'],['Challenge it','Could this be misleading?'],['Squeeze inside','What if we squeeze inside?']]){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>ask(prompt);$('ideas').append(b);
+}
+function selectClip(){
+ bar.max=data[clip.value].frames.length-1;bar.value=0;
+ $('source').textContent='observed_team_shapes_v1/'+clip.value+'.json · SHA-256 '+data[clip.value].sha;
+ start();
+}
+clip.onchange=selectClip;bar.oninput=()=>draw();
+$('prev').onclick=()=>{bar.stepDown();draw()};$('next').onclick=()=>{bar.stepUp();draw()};
+$('clear').onclick=start;
+document.querySelector('form').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+selectClip();
+</script></html>

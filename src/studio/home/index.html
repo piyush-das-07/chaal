@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAAL — Football analysis &amp; Match Studio</title>
+<link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
+</head>
+<body id="top">
+<header>
+  <a class="brand" href="/">CHAAL</a>
+  <nav><a href="#ustad">Ustad</a><a href="#replay">Playbook</a><a href="#studio">Match Studio</a><a href="/tactical/">Tactical Analytics</a><a href="#faq">FAQ</a></nav>
+  <div class="actions"><a href="/login" data-login>Log in</a><a class="button" href="/signup" data-start>Sign up ↗</a></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="intro">
+      <small>Football intelligence / CHAAL</small>
+      <h1>Understand<br>every <em>move.</em></h1>
+      <p>CHAAL is a video analysis workspace for coaches, players and analysts. Bring a match, follow the players and the ball, and break down the decisions behind a goal.</p>
+      <div class="actions"><a class="button" href="/signup" data-start>Get started ↗</a><a href="/tactical/">Tactical Analytics</a></div>
+    </div>
+    <div class="gallery">
+      <div class="prints" role="group" aria-label="Choose a football print to explore">
+        <button aria-pressed="false" aria-label="Mexico City 1986, Maradona’s solo run"><span>1986</span></button>
+        <button aria-pressed="true" aria-label="Porto 2009, Cristiano Ronaldo’s Puskás Award winner"><span>2009</span></button>
+        <button aria-pressed="false" aria-label="Madrid 2017, Messi’s shirt celebration"><span>2017</span></button>
+      </div>
+      <div class="caption"><button id="prevPrint" aria-label="Previous print">←</button><small id="location"></small><button id="nextPrint" aria-label="Next print">→</button></div>
+      <p id="moment" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="ustad">
+    <div class="split">
+      <div>
+        <small>Ustad by CHAAL / Analyst preview</small>
+        <h2>Your game.<br>Your tactical<br><em>partner.</em></h2>
+        <p>Ustad is CHAAL’s AI analyst in development. The idea is to pause a match and ask a football question while the players, pitch and clock are still in view.</p>
+        <p>The current prototype uses local rules to compare team width and depth, review selected players and examine short sequences. It works with estimated positions and flags gaps in the evidence.</p>
+      </div>
+      <div class="example">
+        <small>Try a question / Scripted example</small>
+        <div class="questions" role="group" aria-label="Sample Ustad questions">
+          <button aria-pressed="true">Which team is wider?</button>
+          <button aria-pressed="false">What if we tuck in?</button>
+          <button aria-pressed="false">Can we trust this?</button>
+        </div>
+        <svg id="shape" viewBox="0 0 600 330" role="img" aria-label="Illustrative team spacing">
+          <g fill="none" stroke="#716692" stroke-width="1.5">
+            <path d="M52 10H548V320H52ZM300 10V320M52 74H129V256H52M548 74H471V256H548"/>
+            <circle cx="300" cy="165" r="43"/>
+          </g>
+          <g id="widths"></g><g id="ghosts"></g><g id="samplePlayers"></g>
+        </svg>
+        <div class="answer" aria-live="polite"><strong>Ustad</strong><p id="reply"></p></div>
+      </div>
+    </div>
+    <details><summary>What can I ask in Match Studio?</summary>Open Ustad beside a saved match. Try “Team A frames 0–30”, then “Who stretched it?” or “What about depth?” Select a player to look at spacing, or ask about counterpressing, rest defence and switching play. A wider team shape alone cannot tell you who had possession.</details>
+    <details><summary>Where is Ustad headed?</summary>The goal is a conversational AI analyst that can follow a coaching discussion, link an answer to moments in your footage and challenge a tactical assumption. Open-ended chat, voice and long-term tactical memory are planned. The example above uses prepared answers and fictional positions.</details>
+  </section>
+  <section class="paper" id="replay">
+    <div class="story">
+      <small>Playbook / Interactive demo</small>
+      <h2>Read the run.</h2>
+      <div class="plays" role="group" aria-label="Choose a play">
+        <button aria-pressed="true">Switch of play</button>
+        <button aria-pressed="false">Through ball</button>
+        <button aria-pressed="false">Overlap</button>
+      </div>
+      <p id="lesson" aria-live="polite"></p>
+      <p class="cue" id="cue"></p>
+    </div>
+    <figure>
+      <div class="lenses" role="group" aria-label="Illustrative pitch layers"><button aria-pressed="true">Passing lane</button><button aria-pressed="false">Team shape</button><button aria-pressed="false">Runner focus</button></div>
+      <svg viewBox="0 0 600 395" role="img" aria-label="Tactical illustration">
+        <defs>
+          <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#19171c"/></marker>
+          <g id="box"><path d="M17 82H105V313H17M17 143H47V252H17M105 154Q144 198 105 241M17 174H7V221H17"/><circle cx="76" cy="198" r="2"/></g>
+        </defs>
+
+        <g fill="none" stroke="#393441" stroke-opacity=".55" stroke-width="1.6">
+          <rect x="17" y="15" width="566" height="365"/><path d="M300 15V380"/><circle cx="300" cy="198" r="49"/><circle cx="300" cy="198" r="2"/>
+          <use href="#box"/><use href="#box" transform="translate(600 0) scale(-1 1)"/>
+        </g>
+
+        <path id="run" fill="none" stroke="#7242c5" stroke-width="3" stroke-dasharray="4 5"/>
+        <path id="route" fill="none" stroke="#19171c" stroke-width="2.5" stroke-dasharray="9 5" marker-end="url(#tip)"/>
+        <polygon id="outline" fill="#7541ce24" stroke="#663fc2" stroke-width="2"/>
+        <g id="players"></g>
+        <circle id="ball" r="6" fill="#fff" stroke="#151218" stroke-width="2.5"/>
+      </svg>
+      <figcaption>
+        <button id="play" aria-label="Play sequence">▶</button>
+        <input type="range" id="seek" min="0" max="4000" value="0" aria-label="Replay position in milliseconds">
+        <output for="seek">0.0s</output>
+        <button id="reset" aria-label="Restart from first frame">↺</button>
+      </figcaption>
+      <div class="legend"><span>━ ━ Pass</span><span>┄┄ Run</span><span>Illustration / 4 seconds</span></div>
+      <div class="timeline-actions">
+        <button id="release">Jump to release</button>
+        <button id="saveFrame">Bookmark moment</button>
+        <button id="recall" disabled>No bookmark</button>
+      </div>
+    </figure>
+  </section>
+  <section id="studio" class="split">
+    <div><small>Inside Match Studio</small><h2>From film<br>to pitch.</h2>
+      <div class="fragment" role="img" aria-label="Illustrated solo run through two challenges"></div>
+      <p>Start with a short clip. Pick one question for the team and work back from the moment the ball arrives.</p>
+      <a class="button" href="/signup" data-start>Open an account ↗</a>
+    </div>
+    <div class="steps">
+      <details open><summary>01 &nbsp; Find the frame</summary>Choose a saved analysis or add a local recording. Select football or experimental futsal. Slow the video down, then step backwards until you can see the runner start to move.</details>
+      <details><summary>02 &nbsp; Check the team shape</summary>Follow the same moment on the 2D pitch. Where the camera view allows it, CHAAL estimates positions from pitch markings. Check the distance between the full-back and centre-back before the pass.</details>
+      <details><summary>03 &nbsp; Trace the movement</summary>Switch between clean footage and player overlays. Compare the runner with the nearest defender. If their paths cross, check the video before trusting a player ID.</details>
+      <details><summary>04 &nbsp; Build your team talk</summary>Circle the player, draw the passing lane and save the interval as a clip. Bookmark the frame before the pass and ask your players what they would do next.</details>
+      <details><summary>05 &nbsp; Inspect a player</summary>Choose a track on the pitch or video and open the Inspector. Follow the available observations across your interval. A track ID marks a stretch of tracking, so the same player can have several IDs after a camera cut.</details>
+      <details><summary>06 &nbsp; Explore the pitch</summary>Filter by team and switch between Structure, Space, Motion and Vision. Compare player spacing, explore where positions concentrate, and review tracking quality. Change the layout to give more room to the pitch or the source footage.</details>
+      <details><summary>07 &nbsp; Review the evidence</summary>Use Overview to orient yourself, then open Data quality to check coverage before drawing conclusions. Gaps in a ball track or a poor camera angle can hide a passing option.</details>
+      <details><summary>08 &nbsp; Take your work with you</summary>Download available analysis files from Exports. Save a separate JSON backup of your drawings, bookmarks and interval references. A saved interval points back to the match and does not create a new video file.</details>
+    </div>
+  </section>
+  <section id="faq" class="split">
+    <div><small>FAQ</small><h2>Good to know.</h2></div>
+    <div>
+      <details><summary>What does CHAAL mean?</summary>CHAAL (चाल) means a move or a way of moving. In football, that could be the decoy run that creates a chance for someone else.</details>
+      <details><summary>What kind of video works best?</summary>Try a steady, wide view with visible pitch lines and a continuous passage of play. Tight close-ups and fast camera cuts make it harder to place players on the pitch.</details>
+    <details><summary>Who is CHAAL for?</summary>Coaches, analysts and players who want to break down football footage. Futsal analysis is experimental.</details>
+    <details><summary>Where is my footage stored?</summary>Videos and accounts stay on this computer. Everyone who creates an account here can access the same match library. Browser notes may also be shared on this device.</details>
+    <details><summary>How accurate is the analysis?</summary>Player identities, ball detections and pitch positions are estimates. Check them against the footage, especially during overlaps, camera cuts and close-ups.</details>
+    </div>
+  </section>
+</main>
+<section class="closing"><div><small>CHAAL / Match Studio</small><h2>What did you see?</h2><a class="button" href="/signup" data-start>Start a review ↗</a></div><div class="fragment" role="img" aria-label="Messi holds up his number 10 shirt at the Bernabéu"></div></section>
+<footer><strong>CHAAL</strong><a href="#top">Back to top ↑</a></footer>
+<dialog aria-labelledby="title">
+  <a class="close" href="/" aria-label="Close">×</a>
+  <small>CHAAL / Match Studio</small><h2 id="title">Log in</h2>
+  <form method="post">
+    <label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]+" title="Use letters, numbers, dots, underscores or hyphens"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+    <p id="hint">Accounts use the shared match library on this computer.</p>
+    <div role="alert"></div><button class="button">Log in</button>
+  </form>
+  <a id="switch" href="/signup">New to CHAAL? Sign up</a>
+</dialog>
+</body></html>

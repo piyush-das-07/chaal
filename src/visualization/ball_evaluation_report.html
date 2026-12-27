@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Football AI · Independent ball evaluation</title>
+<style>body{background:#122019;color:#edf6ef;font:16px Segoe UI;margin:24px}main{max-width:1400px;margin:auto}p{color:#b5cabe}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{text-align:left;padding:10px;border-bottom:1px solid #3a5345}select,button{font:inherit;padding:8px;margin:6px}.image{position:relative;max-width:1200px}img{width:100%;display:block}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}a{color:#9adaff}.caution{color:#ffd18a}</style>
+<main><h1>Independent ball evaluation</h1><p>32 user-reviewed frames from eight clips · 27 visible centres · 5 uncertain samples excluded. No verified-negative samples. These targeted examples do not establish match-scale accuracy or absent-ball false-positive rates.</p>
+<p class="caution">Current detector/tracker performance is insufficient for reliable ball analytics. All methods used identical evaluated frames and fixed configurations. No predictions were scored as observed detections.</p>
+<table><thead><tr><th>Method</th><th>TP / FP / FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Matched error (px)</th></tr></thead><tbody id="metrics"></tbody></table>
+<label>Sample <select id="sample"></select></label><label>Method <select id="method"></select></label><label><input type="checkbox" id="prediction">Separate unvalidated motion prediction</label>
+<h2 id="title"></h2><p id="status"></p><div class="image"><img id="image" alt="Original annotated evaluation frame"><svg id="overlay"></svg></div>
+<p>Green circle: user's visible-ball centre. Orange boxes: actual detector/association outputs for the selected method. Magenta dashed circle: model prediction, never an observation. A point match uses a 20-pixel radius. Known difficult and previously inspected cases are included; this is not a pristine unseen-match benchmark.</p>
+<p><a href="results.json">Full per-clip results and tolerance sensitivity</a> · <a href="protocol.json">Fixed protocol</a> · <a href="target_predictions.json">Actual underlying predictions</a></p>
+</main><script id="data" type="application/json">__DATA__</script><script>
+"use strict";const data=JSON.parse(document.getElementById('data').textContent),byId=id=>document.getElementById(id);
+const names={specialist_candidates:'Specialist · raw candidates',complementary_candidates:'Complementary · raw candidates',specialist_tracker:'Specialist tracker',hybrid_fallback_candidates:'Hybrid · raw fallback',hybrid_confirmed:'Hybrid · adjacent confirmation',hybrid_motion:'Hybrid · motion association'};
+const percent=value=>value===null?'Unavailable':`${(value*100).toFixed(1)}%`;
+for(const [key,score] of Object.entries(data.aggregate)){
+ const row=document.createElement('tr');for(const value of [names[key],`${score.TP} / ${score.FP} / ${score.FN}`,percent(score.precision),percent(score.recall),percent(score.F1),score.mean_matched_localization_error_pixels?.toFixed(2)??'Unavailable']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}byId('metrics').append(row);
+ const option=document.createElement('option');option.value=key;option.textContent=names[key];byId('method').append(option);
+}
+data.items.forEach((item,i)=>{const option=document.createElement('option');option.value=i;option.textContent=`${item.video} · ${item.frame}`;byId('sample').append(option);});
+function show(){const item=data.items[Number(byId('sample').value)||0],method=byId('method').value;byId('title').textContent=`${item.video} · source frame ${item.frame}`;byId('image').src=item.image_uri;const svg=byId('overlay');svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${item.width} ${item.height}`);
+ const element=(name,attrs)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,v);svg.append(node);return node;};
+ if(item.visibility==='visible'){const[x,y]=item.center_pixels;element('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'#7aff93','stroke-width':3});}
+ for(const candidate of item.methods[method]){const[a,b,c,d]=candidate.xyxy;element('rect',{x:a,y:b,width:c-a,height:d-b,fill:'none',stroke:'#ffc36b','stroke-width':3});const label=element('text',{x:a,y:Math.max(22,b-8),fill:'#ffc36b','font-size':22});label.textContent=`${candidate.confidence.toFixed(2)} · ${candidate.detector_source}`;}
+ if(byId('prediction').checked&&item.motion.prediction){const[x,y]=item.motion.prediction.center_pixels;element('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#ff80ed','stroke-width':3,'stroke-dasharray':'6 4'});}
+ byId('status').textContent=`User label: ${item.visibility} · ${item.methods[method].length} detector selections · Motion state: ${item.motion.state}. `+(item.visibility==='uncertain'?'Excluded from point metrics.':'Predictions remain separate; no ground-plane ball coordinates.');
+}
+byId('sample').onchange=show;byId('method').onchange=show;byId('prediction').onchange=show;show();
+</script></html>

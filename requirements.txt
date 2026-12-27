@@ -1,0 +1,6 @@
+# Compatibility umbrella. Preserves every existing dependency constraint.
+-r requirements/runtime.txt
+-r requirements/development.txt
+-r requirements/notebooks.txt
+-r requirements/optional-web.txt
+-r requirements/optional-research.txt

@@ -1,0 +1,13 @@
+# Dependency group. Existing environment is unchanged.
+ultralytics==8.4.244
+opencv-python>=4.10
+pillow>=10.0
+numpy>=2.0
+pandas>=2.2
+scipy>=1.14
+scikit-learn>=1.5
+scikit-image>=0.24
+matplotlib>=3.9
+PyYAML>=6.0
+tqdm>=4.66
+psutil>=5.9
